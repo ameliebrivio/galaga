@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="galaga/galaga.vcxproj" />
+  <Project Path="galaga/galaga.vcxproj" Id="92b5b50f-4f34-4c9c-9bf6-cdbf280c8876" />
 </Solution>
