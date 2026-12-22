@@ -7,7 +7,7 @@
 
 
 void navicella(int xNav, int yNav, int LarghezzaNavicella, int AltezzaNavicella, Color ColoreNavicella, Color ColoreNavicellaDettagli);
-
+void nemico(int xNem, int yNem, int LarghezzaNemico, int AltezzaNemico);
 
 static const Color BelVerde = MakeColor(40, 200, 40);
 static const Color NeroVisibile = MakeColor(30, 30, 30);
@@ -91,3 +91,172 @@ void run() {
 		Wait(30);
 		Clear();
 	}
+
+fine_selezione:
+
+	//SPARO
+	const int NumSpariMassimi = 2;
+
+	float xSparo[NumSpariMassimi];
+	//xSparo[NumSpariMassimi] = (floor)(xNav + (((float)LarghezzaNavicella + 1 + 2) / 2)) - 1;
+
+	int ySparo[NumSpariMassimi];
+	//ySparo[NumSpariMassimi] = yNav - 2;
+
+	bool sparoAttivo[NumSpariMassimi] = { false, false };
+	int attesaSparo = 0;
+	//int Spari = 0;
+
+	navicella(xNav, yNav, LarghezzaNavicella, AltezzaNavicella, ColoreNavicella, ColoreNavicellaDettagli);
+
+	//NEMICI
+	const int NumNemici = 10;
+	int CondizioneVittoria = NumNemici;
+	int LarghezzaNemico = 10;
+	int AltezzaNemico = 8;
+
+	int xNemici[NumNemici];
+	int yNemici[NumNemici];
+	bool nemicoVivo[NumNemici];
+
+	// Posizionamento x nemici su x file da 5
+	for (int i = 0; i < NumNemici; i++) {
+		int colonna = i % 5;
+		int riga = i / 5;
+
+		xNemici[i] = 40 + (colonna * 45);
+		yNemici[i] = 20 + (riga * 22);
+		nemicoVivo[i] = true;
+	}
+
+	int direzioneNemici = 1; // 1 = destra, -1 = sinistra
+	int timerNemici = 0;
+
+	Clear();
+	DrawString(IMM2D_WIDTH / 2 - (17 * IMM2D_SCALE), IMM2D_HEIGHT / 2 - (7 * IMM2D_SCALE), "STARTING", "Arial", 14, White);
+	Wait(1500);
+	Clear();
+
+
+
+	DrawLine(0, (IMM2D_HEIGHT / 100) * 80, 300, (IMM2D_HEIGHT / 100) * 80, 1, Cyan);
+	navicella(xNav, yNav, LarghezzaNavicella, AltezzaNavicella, ColoreNavicella, ColoreNavicellaDettagli);
+	Wait(1000);
+
+
+	//---------------INIZIO CICLO LIVELLO 1----------------------
+	while (true) {
+		srand(time(NULL));
+
+		//NAVICELA
+		navicella(xNav, yNav, LarghezzaNavicella, AltezzaNavicella, ColoreNavicella, ColoreNavicellaDettagli);
+
+		char comando = LastKey();
+
+		if ((comando == Left || comando == 'a') && xNav > 5) {
+			xNav -= 3;
+		}
+
+		if ((comando == Right || comando == 'd') && xNav < IMM2D_WIDTH - 5 - LarghezzaNavicella) {
+			xNav += 3;
+		}
+
+
+		//SPARO
+		if (attesaSparo > 0) {
+			attesaSparo--;
+		}
+
+		if (LeftMousePressed() && attesaSparo == 0) {
+			for (int j = 0; j < NumSpariMassimi; j++) {
+				if (!sparoAttivo[j]) {
+					ySparo[j] = yNav - 2;
+					xSparo[j] = (xNav + (((float)LarghezzaNavicella + 1 + 2) / 2)) - RandomInt(1, 3);
+					sparoAttivo[j] = true;
+					attesaSparo = 8; // Aspetta 8 giri prima di poter sparare il secondo colpo
+					break; // Esce dal ciclo for così spara un colpo alla volta
+				}
+			}
+		}
+		for (int j = 0;j < NumSpariMassimi;j++) {
+			if (sparoAttivo[j]) {
+				ySparo[j]--;
+				DrawRectangle(xSparo[j], ySparo[j], 1, 2, Yellow);
+			}
+		}
+
+		for (int j = 0; j < NumSpariMassimi; j++) {
+			if (ySparo[j] <= 0) {
+				sparoAttivo[j] = false;
+			}
+		}
+
+
+
+		//NEMICO
+		timerNemici++;
+		if (timerNemici >= 4) {																			// Si muovono ogni 4 giri del ciclo
+			timerNemici = 0;																			//
+			bool toccaBordo = false;																	//
+			//disegno
+			for (int i = 0; i < NumNemici; i++) {														//
+				if (nemicoVivo[i]) {																	//
+					xNemici[i] += 2 * direzioneNemici;													//
+					//
+					// Controllo se toccano il bordo destro o sinistro
+					if (xNemici[i] + LarghezzaNemico >= IMM2D_WIDTH - 5 || xNemici[i] <= 5) {			//
+						toccaBordo = true;																//
+					}																					//
+				}																						//
+			}																							//
+
+			// Se almeno un nemico tocca il bordo, tutti scendono e cambiano direzione
+			if (toccaBordo) {
+				direzioneNemici = -direzioneNemici;
+				for (int i = 0; i < NumNemici; i++) {
+					yNemici[i] += 6;
+				}
+			}
+		}
+
+		//RAPPORTO: SPARO - NEMICO
+		for (int i = 0; i < NumNemici; i++) {															//incremento di i con il ciclo for
+			if (nemicoVivo[i]) {
+
+				for (int j = 0; j < NumSpariMassimi; j++) {
+					// Controlla se il colpo attivo tocca il rettangolo del nemico
+					if (sparoAttivo[j] &&																//
+						xSparo[j] >= xNemici[i] && xSparo[j] <= xNemici[i] + LarghezzaNemico &&			//se xSparo coincide con nemico numero i
+						ySparo[j] >= yNemici[i] && ySparo[j] <= yNemici[i] + AltezzaNemico) {			//se ySparo coincide con nemico numero i
+
+						nemicoVivo[i] = false;															// Il nemico viene eliminato e non piu disegnato	
+						sparoAttivo[j] = false;															// Il colpo sparisce e puoi risparare subito
+						CondizioneVittoria--;		//CONDIZIONE VITTORIA/////////////////////////////////
+					}
+				}
+				// Disegna il nemico solo se è ancora vivo
+				if (nemicoVivo[i]) {
+					nemico(xNemici[i], yNemici[i], LarghezzaNemico, AltezzaNemico);
+				}
+			}
+		}
+
+		for (int i = 0;i < NumNemici;i++) {
+			if (yNemici[i] >= ((IMM2D_HEIGHT / 100) * 80)) {
+				goto HaiPerso;
+			}
+		}
+
+		if (CondizioneVittoria == 0) {
+			goto LVL2;
+
+		}
+		Wait(30);
+		Clear();
+
+	}
+
+
+
+
+
