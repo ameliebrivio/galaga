@@ -78,7 +78,7 @@ void run() {
 			ColoreNavicella = NeroVisibile;
 			ColoreNavicellaDettagli = NeroVisibileDettagli;
 
-			DrawLine (155, 45, 155, 1, NeroVisibile);
+			DrawLine (10, 155, 45, 155, 1, NeroVisibile);
 		}
 	
 
@@ -121,6 +121,7 @@ fine_selezione:
 	int xNemici[NumNemici];
 	int yNemici[NumNemici];
 	bool nemicoVivo[NumNemici];
+	int ViteNemiciForti[NumNemici];
 
 	// Posizionamento x nemici su x file da 5
 	for (int i = 0; i < NumNemici; i++) {
@@ -256,6 +257,7 @@ fine_selezione:
 		}
 		Wait(30);
 		Clear();
+	}
 	LVL2:
 		//---------------INIZIO CICLO LIVELLO 2----------------------
 		Wait(500);
@@ -271,8 +273,6 @@ fine_selezione:
 		DrawString(IMM2D_WIDTH / 2 - (17 * IMM2D_SCALE), IMM2D_HEIGHT / 2 - (7 * IMM2D_SCALE), "LIVELLO2", "Arial", 14, BelVerde);
 		Wait(750);
 		Clear();
-
-		int ViteNemiciForti[NumNemici];
 
 		for (int i = 0; i < NumNemici; i++) {
 			ViteNemiciForti[i] = 2; // Imposta 2 vite per ogni nemico forte
@@ -437,9 +437,43 @@ fine_selezione:
 			Wait(30);
 			Clear();
 		}
+			//MESSAGGI FINALI 
+			HaiPerso:
+			Clear();
+			DrawString(IMM2D_WIDTH / 2 - (17 * IMM2D_SCALE), IMM2D_HEIGHT / 2 - (7 + IMM2D_SCALE), "YOU LOST", "ARIAL", 14, Red);
+			Wait(750);
+			Clear();
+			Wait(750);
+			DrawString(IMM2D_WIDTH / 2 - (17 * IMM2D_SCALE), IMM2D_HEIGHT / 2 - (7 + IMM2D_SCALE), "YOU LOST", "ARIAL", 14, Red);                       //3 volte cosi lampeggia
+			Wait(750);
+			Clear();
+			Wait(750);
+			DrawString(IMM2D_WIDTH / 2 - (17 * IMM2D_SCALE), IMM2D_HEIGHT / 2 - (7 + IMM2D_SCALE), "YOU LOST", "ARIAL", 14, Red);
+			Wait(750);
+			Clear();
+			Wait(750);
+			CloseWindow();
 
-	}
-	void navicella(int xNav, int yNav, int LarghezzaNavicella, int AltezzaNavicella, Color ColoreNavicella, Color ColoreNavicellaDettagli); {
+		HaiVinto:
+			Wait(500);
+			Clear();
+			DrawString(IMM2D_WIDTH / 2 - (17 * IMM2D_SCALE), IMM2D_HEIGHT / 2 - (7 + IMM2D_SCALE), "YOU WON", "ARIAL", 14, BelVerde);
+			Wait(750);
+			Clear();
+			DrawString(IMM2D_WIDTH / 2 - (17 * IMM2D_SCALE), IMM2D_HEIGHT / 2 - (7 + IMM2D_SCALE), "YOU WON", "ARIAL", 14, BelVerde);
+			Wait(750);
+			Clear();
+			DrawString(IMM2D_WIDTH / 2 - (17 * IMM2D_SCALE), IMM2D_HEIGHT / 2 - (7 + IMM2D_SCALE), "YOU WON", "ARIAL", 14, BelVerde);
+			Wait(750);
+			Clear();
+			DrawString(IMM2D_WIDTH / 2 - (17 * IMM2D_SCALE), IMM2D_HEIGHT / 2 - (7 + IMM2D_SCALE), "YOU WON", "ARIAL", 14, BelVerde);
+			Wait(750);
+			Clear();
+			CloseWindow();
+		}
+
+
+	void navicella(int xNav, int yNav, int LarghezzaNavicella, int AltezzaNavicella, Color ColoreNavicella, Color ColoreNavicellaDettagli) {
 
 		//Centro
 		DrawRectangle(xNav, yNav, LarghezzaNavicella, AltezzaNavicella, ColoreNavicella);
@@ -466,9 +500,25 @@ fine_selezione:
 		DrawRectangle(xNav + (ceil)(((float)LarghezzaNavicella / 100) * 30), (yNav - altezzaMuso) - (altezzaMuso / 2), larghezzaMuso / 2, altezzaMuso / 2, ColoreNavicella);
 
 		DrawRectangle(xNav + (ceil)(((float)LarghezzaNavicella / 100) * 30), yNav - (floor)(((float)AltezzaNavicella / 100) * (-10)), larghezzaMuso / 2, AltezzaNavicella - altezzaMuso, ColoreNavicellaDettagli);
+
+
 	}
 
-	void nemicoForte(int xNem, int yNem, int LarghezzaNemico, int AltezzaNemico); {
+	void nemico(int xNem, int yNem, int LarghezzaNemico, int AltezzaNemico) {
+		//corpo
+		DrawRectangle(xNem, yNem + 2, LarghezzaNemico, AltezzaNemico - 4, Green);
+		DrawRectangle(xNem + 2, yNem, LarghezzaNemico - 4, AltezzaNemico, Green);
+
+		//occhi
+		DrawRectangle(xNem + 2, yNem + 3, 2, 2, Yellow);
+		DrawRectangle(xNem + LarghezzaNemico - 4, yNem + 3, 2, 2, Yellow);
+
+		//zampette
+		DrawRectangle(xNem + 1, yNem + AltezzaNemico - 2, 2, 2, LightGreen);
+		DrawRectangle(xNem + LarghezzaNemico - 3, yNem + AltezzaNemico - 2, 2, 2, LightGreen);
+	}
+
+	void nemicoForte(int xNem, int yNem, int LarghezzaNemico, int AltezzaNemico) {
 		//Corpo principale
 		DrawRectangle(xNem, yNem + 2, LarghezzaNemico, AltezzaNemico - 4, Red);
 		DrawRectangle(xNem + 2, yNem, LarghezzaNemico - 4, AltezzaNemico, Red);
@@ -482,7 +532,7 @@ fine_selezione:
 		DrawRectangle(xNem + LarghezzaNemico - 3, yNem + AltezzaNemico - 2, 2, 2, LightRed);
 	}
 
-	void nemicoForteV2(int xNem, int yNem, int LarghezzaNemico, int AltezzaNemico); {
+	void nemicoForteV2(int xNem, int yNem, int LarghezzaNemico, int AltezzaNemico) {
 		//Corpo principale
 		DrawRectangle(xNem, yNem + 2, LarghezzaNemico, AltezzaNemico - 4, Red);
 		DrawRectangle(xNem + 2, yNem, LarghezzaNemico - 4, AltezzaNemico, Red);
