@@ -493,7 +493,122 @@ LVL3:
 	DrawLine(0, (IMM2D_HEIGHT / 100) * 80, 300, (IMM2D_HEIGHT / 100) * 80, 1, Cyan);
 	navicella(xNav, yNav, LarghezzaNavicella, AltezzaNavicella, ColoreNavicella, ColoreNavicellaDettagli);
 	Wait(1000);
-	goto HaiVinto;
+	
+	while (true) {
+		srand(time(NULL));
+
+		//NAVICELA
+		navicella(xNav, yNav, LarghezzaNavicella, AltezzaNavicella, ColoreNavicella, ColoreNavicellaDettagli);
+
+		char comando = LastKey();
+
+		if ((comando == Left || comando == 'a') && xNav > 5) {
+			xNav -= 3;
+		}
+
+		if ((comando == Right || comando == 'd') && xNav < IMM2D_WIDTH - 5 - LarghezzaNavicella) {
+			xNav += 3;
+		}
+
+		//SPARO
+		if (attesaSparo > 0) {
+			attesaSparo--;
+		}
+
+		if (LeftMousePressed() && attesaSparo == 0) {
+			for (int j = 0; j < NumSpariMassimi; j++) {
+				if (!sparoAttivo[j]) {
+					ySparo[j] = yNav - 2;
+					xSparo[j] = (xNav + (((float)LarghezzaNavicella + 1 + 2) / 2)) - RandomInt(1, 3);
+					sparoAttivo[j] = true;
+					attesaSparo = 8; // Aspetta 8 giri prima di poter sparare il secondo colpo
+					break; // Esce dal ciclo for cosi spara un colpo alla volta
+				}
+			}
+		}
+		for (int j = 0; j < NumSpariMassimi; j++) {
+			if (sparoAttivo[j]) {
+				ySparo[j]--;
+				DrawRectangle(xSparo[j], ySparo[j], 1, 2, Yellow);
+			}
+		}
+
+		for (int j = 0; j < NumSpariMassimi; j++) {
+			if (ySparo[j] <= 0) {
+				sparoAttivo[j] = false;
+			}
+		}
+
+		//NEMICO
+		timerNemici++;
+		if (timerNemici >= 4) { // Si muovono ogni 4 giri del ciclo
+			timerNemici = 0;
+			bool toccaBordo = false;
+			//disegno
+			for (int i = 0; i < NumNemici; i++) {
+				if (nemicoVivo[i]) {
+					xNemici[i] += 2 * direzioneNemici;
+
+					// Controllo se toccano il bordo destro o sinistro
+					if (xNemici[i] + LarghezzaNemico >= IMM2D_WIDTH - 5 || xNemici[i] <= 5) {
+						toccaBordo = true;
+					}
+				}
+			}
+
+			// Se almeno un nemico tocca il bordo, tutti scendono e cambiano direzione
+			if (toccaBordo) {
+				direzioneNemici = -direzioneNemici;
+				for (int i = 0; i < NumNemici; i++) {
+					yNemici[i] += 6;
+				}
+			}
+		}
+
+		//RAPPORTO: SPARO - NEMICO
+		for (int i = 0; i < NumNemici; i++) {
+			if (nemicoVivo[i]) {
+				for (int j = 0; j < NumSpariMassimi; j++) {
+					if (sparoAttivo[j]) {
+						// Controllo se il colpo attivo sia nel rettangolo del nemico
+						if (xSparo[j] >= xNemici[i] && xSparo[j] <= xNemici[i] + LarghezzaNemico && ySparo[j] >= yNemici[i] && ySparo[j] <= yNemici[i] + AltezzaNemico) {
+							ViteNemiciForti[i]--;
+							sparoAttivo[j] = false;
+
+							// Muore solo quando arriva a 0 vite
+							if (ViteNemiciForti[i] == 0) {
+								nemicoVivo[i] = false;
+								CondizioneVittoria--;
+							}
+						}
+					}
+				}
+			}
+
+			// Disegno il nemico solo se e ancora vivo
+			if (nemicoVivo[i]) {
+				if (ViteNemiciForti[i] >= 2) {
+					nemicoForteV2(xNemici[i], yNemici[i], LarghezzaNemico, AltezzaNemico);
+				}
+				else {
+					nemicoForte(xNemici[i], yNemici[i], LarghezzaNemico, AltezzaNemico);
+				}
+			}
+		}
+
+		for (int i = 0; i < NumNemici; i++) {
+			if (yNemici[i] + AltezzaNemico >= (IMM2D_HEIGHT / 100) * 90) {
+				goto HaiPerso;
+			}
+		}
+
+		if (CondizioneVittoria == 0) {
+			goto HaiVinto;
+		}
+
+		Wait(30);
+		Clear();
+	}
 		//MESSAGGI FINALI 
 		HaiPerso :;
 			Clear();
